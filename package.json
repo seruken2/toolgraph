@@ -1,0 +1,47 @@
+{
+  "name": "@seruken/toolgraph",
+  "version": "0.1.0",
+  "description": "Static capability-graph ('Lethal Trifecta'), Unicode poisoning X-Ray, and cryptographic schema lockfile auditor for MCP servers and AI agent toolchains.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "toolgraph": "./bin/toolgraph.js"
+  },
+  "scripts": {
+    "test": "node --test test/toolgraph.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "ai-security",
+    "agent-security",
+    "llm",
+    "tool-poisoning",
+    "supply-chain",
+    "sarif"
+  ],
+  "author": "Kenneth Serugo <https://seruken.io>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seruken2/toolgraph.git"
+  },
+  "homepage": "https://github.com/seruken2/toolgraph#readme",
+  "bugs": {
+    "url": "https://github.com/seruken2/toolgraph/issues"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
