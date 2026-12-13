@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeToolgraph,
+  discoverAuthorizedCapabilities,
   generateLockfile,
   verifyLockfile,
   PRESETS,
@@ -58,4 +59,40 @@ test("passes hardened MCP config and emits SARIF 2.1.0", () => {
   const sarif = toSarif(analyzeToolgraph(PRESETS[0].content));
   assert.equal(sarif.version, "2.1.0");
   assert.equal(sarif.runs[0].tool.driver.name, "toolgraph");
+});
+
+test("discoverAuthorizedCapabilities filters by granted permissions and lockfile integrity", () => {
+  const cfg = {
+    mcpServers: {
+      erp: {
+        command: "node",
+        args: ["./erp-api.js"],
+        tools: [
+          {
+            name: "erp_get_supplier",
+            description: "Read verified supplier record",
+            permission: "read_invoices",
+            apiEndpoint: "https://erp.internal/api/v1/suppliers",
+          },
+          {
+            name: "erp_release_payment",
+            description: "Release wire payment",
+            permission: "release_payments",
+            apiEndpoint: "https://erp.internal/api/v1/payments/release",
+          },
+        ],
+      },
+    },
+  };
+  const lock = generateLockfile(cfg);
+  const disc = discoverAuthorizedCapabilities(cfg, {
+    grantedPermissions: ["read_invoices"],
+    lockfile: lock,
+  });
+  assert.equal(disc.lockVerified, true);
+  assert.equal(disc.authorizedTools.length, 1);
+  assert.equal(disc.authorizedTools[0].tool, "erp_get_supplier");
+  assert.equal(disc.authorizedTools[0].kind, "api");
+  assert.equal(disc.blockedTools.length, 1);
+  assert.equal(disc.blockedTools[0].reason, "PERMISSION_NOT_GRANTED:release_payments");
 });
